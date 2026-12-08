@@ -1,4 +1,4 @@
-FROM openjdk:alpine
+FROM eclipse-temurin:21-jre-alpine
 MAINTAINER Alexander Lukyanchikov <sqshq@sqshq.com>
 
 ENV SPRING_OUTPUT_ANSI_ENABLED=ALWAYS \

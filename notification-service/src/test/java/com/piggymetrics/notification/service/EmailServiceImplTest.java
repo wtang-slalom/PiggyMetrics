@@ -6,8 +6,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import javax.mail.Multipart;
-import javax.mail.internet.MimeMessage;
+import jakarta.mail.Multipart;
+import jakarta.mail.internet.MimeMessage;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -20,7 +20,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import com.piggymetrics.notification.domain.NotificationType;
 import com.piggymetrics.notification.domain.Recipient;
 
-/** Builds the real MIME message with a mocked mail sender (no SMTP). {@code javax.mail} becomes {@code jakarta.mail} at hop 2. */
+/** Builds the real MIME message with a mocked mail sender (no SMTP). {@code jakarta.mail} becomes {@code jakarta.mail} at hop 2. */
 public class EmailServiceImplTest {
 
 	private EmailServiceImpl service;
@@ -93,7 +93,7 @@ public class EmailServiceImplTest {
 
 	private boolean contentContains(Multipart mp, String text) throws Exception {
 		for (int i = 0; i < mp.getCount(); i++) {
-			javax.mail.BodyPart part = mp.getBodyPart(i);
+			jakarta.mail.BodyPart part = mp.getBodyPart(i);
 			Object c = part.getContent();
 			if (c instanceof Multipart) {
 				if (contentContains((Multipart) c, text)) return true;

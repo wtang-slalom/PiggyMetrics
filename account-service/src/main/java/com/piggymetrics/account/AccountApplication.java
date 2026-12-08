@@ -1,71 +1,31 @@
 package com.piggymetrics.account;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.ResourceServerProperties;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.oauth2.client.OAuth2RestTemplate;
-import org.springframework.security.oauth2.client.token.grant.client.ClientCredentialsResourceDetails;
-import org.springframework.security.oauth2.config.annotation.web.configuration.EnableResourceServer;
-import org.springframework.security.oauth2.config.annotation.web.configuration.ResourceServerConfigurerAdapter;
-import org.springframework.security.oauth2.provider.token.ResourceServerTokenServices;
-
-import com.piggymetrics.account.service.security.CustomUserInfoTokenServices;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 
 import com.piggymetrics.account.service.security.ClientCredentialsFeignInterceptor;
+import com.piggymetrics.account.service.security.ClientCredentialsProperties;
+
 import feign.RequestInterceptor;
 
 @SpringBootApplication
-@EnableResourceServer
 @EnableDiscoveryClient
 @EnableFeignClients
-@EnableGlobalMethodSecurity(prePostEnabled = true)
-@EnableConfigurationProperties
-@Configuration
-public class AccountApplication extends ResourceServerConfigurerAdapter {
-
-	@Autowired
-	private ResourceServerProperties sso;
+@EnableMethodSecurity
+@EnableConfigurationProperties(ClientCredentialsProperties.class)
+public class AccountApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(AccountApplication.class, args);
 	}
 
 	@Bean
-	@ConfigurationProperties(prefix = "security.oauth2.client")
-	public ClientCredentialsResourceDetails clientCredentialsResourceDetails() {
-		return new ClientCredentialsResourceDetails();
+	public RequestInterceptor oauth2FeignRequestInterceptor(ClientCredentialsProperties clientCredentials) {
+		return new ClientCredentialsFeignInterceptor(clientCredentials);
 	}
-
-	@Bean
-	public RequestInterceptor oauth2FeignRequestInterceptor(){
-		return new ClientCredentialsFeignInterceptor(clientCredentialsResourceDetails());
-	}
-
-	@Bean
-	public OAuth2RestTemplate clientCredentialsRestTemplate() {
-		return new OAuth2RestTemplate(clientCredentialsResourceDetails());
-	}
-
-	@Bean
-	public ResourceServerTokenServices tokenServices() {
-		return new CustomUserInfoTokenServices(sso.getUserInfoUri(), sso.getClientId());
-	}
-
-	@Override
-	public void configure(HttpSecurity http) throws Exception {
-		http.authorizeRequests()
-				.antMatchers("/" , "/demo", "/health", "/info").permitAll()
-				.anyRequest().authenticated();
-	}
-
-
 }

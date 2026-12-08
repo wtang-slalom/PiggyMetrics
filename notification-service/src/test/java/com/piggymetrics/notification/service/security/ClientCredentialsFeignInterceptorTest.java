@@ -12,14 +12,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.springframework.security.oauth2.client.token.grant.client.ClientCredentialsResourceDetails;
 
 import com.sun.net.httpserver.HttpServer;
 
 import feign.RequestTemplate;
 
 /**
- * Hop 1: this interceptor replaces {@code OAuth2FeignRequestInterceptor} (Spring Cloud Security, gone in 2021.0.x).
+ * Hop 1 introduced this interceptor in place of {@code OAuth2FeignRequestInterceptor}; hop 2 rebuilt it on Spring Security's client support.
  * A local stub plays the auth server's token endpoint.
  */
 public class ClientCredentialsFeignInterceptorTest {
@@ -44,10 +43,11 @@ public class ClientCredentialsFeignInterceptorTest {
 		});
 		server.start();
 
-		ClientCredentialsResourceDetails details = new ClientCredentialsResourceDetails();
+		ClientCredentialsProperties details = new ClientCredentialsProperties();
 		details.setAccessTokenUri("http://127.0.0.1:" + server.getAddress().getPort() + "/uaa/oauth/token");
 		details.setClientId("notification-service");
 		details.setClientSecret("unused");
+		details.setScope(java.util.List.of("server"));
 		interceptor = new ClientCredentialsFeignInterceptor(details);
 	}
 

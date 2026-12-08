@@ -8,13 +8,13 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Set;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
 
 import org.junit.Test;
 
-/** Bean-validation rules of the REST payloads. {@code javax.validation} becomes {@code jakarta.validation} at hop 2. */
+/** Bean-validation rules of the REST payloads. {@code jakarta.validation} becomes {@code jakarta.validation} at hop 2. */
 public class ValidationTest {
 
 	private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();

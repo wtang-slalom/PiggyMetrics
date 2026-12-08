@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.apache.commons.lang.StringUtils;
+import org.springframework.util.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cloud.netflix.eureka.EurekaClientConfigBean;
@@ -47,7 +47,7 @@ public class HeadlessServiceEurekaClientConfigBean extends EurekaClientConfigBea
         List<String> urls = new ArrayList<>();
 
         // Fall back to default value if EurekaServerURLContext is blank. 
-        final String ctx = StringUtils.isBlank(getEurekaServerURLContext()) ? DEFAULT_SERVER_URL_CONTEXT : getEurekaServerURLContext();
+        final String ctx = !StringUtils.hasText(getEurekaServerURLContext()) ? DEFAULT_SERVER_URL_CONTEXT : getEurekaServerURLContext();
         
         try {
             int pos;
@@ -61,7 +61,7 @@ public class HeadlessServiceEurekaClientConfigBean extends EurekaClientConfigBea
                     ips = dr.resolveARecord(s.substring(0, pos));
                     if (ips != null) {
                         String tmp = s.substring(pos + 1);
-                        String port = StringUtils.isEmpty(tmp) ? "8761" : tmp;
+                        String port = !StringUtils.hasLength(tmp) ? "8761" : tmp;
                         urls.addAll(ips.stream().map((e) -> "http://" + e + ":" + port + "/" + ctx + "/")
                                 .collect(Collectors.toList()));
                     }

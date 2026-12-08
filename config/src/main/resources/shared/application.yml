@@ -9,6 +9,12 @@ management:
   endpoint:
     health:
       show-details: always
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
 
 logging:
   level:
@@ -16,8 +22,8 @@ logging:
     org.springframework.security: DEBUG
     
 # Hystrix replacement (hop 1): Feign fallbacks now run through Spring Cloud CircuitBreaker (Resilience4j).
-# The 10 s time limit mirrors the old Hystrix execution timeout.
-feign.circuitbreaker.enabled: true
+# The 10 s time limit mirrors the old Hystrix execution timeout. (Property renamed in Spring Cloud 2022+.)
+spring.cloud.openfeign.circuitbreaker.enabled: true
 
 resilience4j:
   timelimiter:
@@ -32,21 +38,16 @@ eureka:
     serviceUrl:
       defaultZone: http://localhost:8761/eureka/
 
-security:
-  oauth2:
-    resource:
-      user-info-uri: http://localhost:5000/uaa/users/current
-
+# Hop 2: resource servers validate the JWTs issued by the auth service against its JWK set.
+# Tracing: Sleuth became Micrometer Tracing (Brave bridge), reporting to Zipkin over HTTP.
 spring:
   rabbitmq:
     host: localhost
-  zipkin:
-    base-url: http://localhost:9411
-    sender:
-      type: web
-  sleuth:
-    sampler:
-      probability: 1.0
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:5000/uaa/oauth2/jwks
 
 ---
 spring.config.activate.on-profile: docker
@@ -55,17 +56,18 @@ eureka:
     serviceUrl:
       defaultZone: http://registry:8761/eureka/
 
-security:
-  oauth2:
-    resource:
-      user-info-uri: http://auth-service:5000/uaa/users/current
-
 spring:
   rabbitmq:
     host: rabbitmq
-  zipkin:
-      base-url: http://zipkin:9411
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://auth-service:5000/uaa/oauth2/jwks
 
 management:
+  zipkin:
+    tracing:
+      endpoint: http://zipkin:9411/api/v2/spans
   server:
     port: 9876

@@ -17,7 +17,7 @@ public class PreFilter implements GlobalFilter, Ordered {
 
 	@Override
 	public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-		System.out.println("Request Method : " + exchange.getRequest().getMethodValue()
+		System.out.println("Request Method : " + exchange.getRequest().getMethod().name()
 				+ " Request URL : " + exchange.getRequest().getURI());
 		return chain.filter(exchange);
 	}
