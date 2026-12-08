@@ -8,8 +8,7 @@ spring:
       password: ${CONFIG_SERVICE_PASSWORD}
       username: user
 ---
-spring.profiles: docker
-
+spring.config.activate.on-profile: docker
 spring:
   cloud:
     config:

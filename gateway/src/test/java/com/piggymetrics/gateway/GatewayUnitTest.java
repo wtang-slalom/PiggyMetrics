@@ -2,29 +2,56 @@ package com.piggymetrics.gateway;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 
 import org.junit.Test;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.cloud.gateway.filter.GatewayFilterChain;
+import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
+import org.springframework.mock.web.server.MockServerWebExchange;
+import org.springframework.test.web.reactive.server.WebTestClient;
 
-/** The gateway has little Java code; routing and the Zuul filter chain are covered by the end-to-end suite. */
+import reactor.core.publisher.Mono;
+
+/**
+ * The gateway has little Java code; routing is covered by the end-to-end suite.
+ * Hop 1: the Zuul filter-type test and the servlet MockMvc test were replaced by the equivalents below
+ * (Spring Cloud Gateway is reactive).
+ */
 public class GatewayUnitTest {
 
 	@Test
-	public void customEndpointAnswersCustom() throws Exception {
-		MockMvcBuilders.standaloneSetup(new CustomController()).build()
-				.perform(get("/custom"))
-				.andExpect(status().isOk())
-				.andExpect(content().string("custom"));
+	public void customEndpointAnswersCustom() {
+		WebTestClient.bindToController(new CustomController()).build()
+				.get().uri("/custom")
+				.exchange()
+				.expectStatus().isOk()
+				.expectBody(String.class).isEqualTo("custom");
 	}
 
 	@Test
-	public void preFilterIsAnOrderedPreFilterThatAlwaysApplies() {
+	public void preFilterRunsEarlyLogsTheRequestAndContinuesTheChain() {
 		PreFilter filter = new PreFilter();
-		assertEquals("pre", filter.filterType());
-		assertEquals(1, filter.filterOrder());
-		assertTrue(filter.shouldFilter());
+		assertEquals(1, filter.getOrder());
+
+		MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get("http://localhost/accounts/current").build());
+		GatewayFilterChain chain = mock(GatewayFilterChain.class);
+		when(chain.filter(exchange)).thenReturn(Mono.empty());
+
+		PrintStream original = System.out;
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		System.setOut(new PrintStream(out));
+		try {
+			filter.filter(exchange, chain).block();
+		} finally {
+			System.setOut(original);
+		}
+
+		verify(chain).filter(exchange);
+		assertTrue(out.toString().contains("Request Method : GET Request URL : http://localhost/accounts/current"));
 	}
 }

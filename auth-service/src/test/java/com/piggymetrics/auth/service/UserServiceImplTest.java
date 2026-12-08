@@ -18,10 +18,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import com.piggymetrics.auth.domain.User;
 import com.piggymetrics.auth.repository.UserRepository;
 
-/**
- * Uses {@code repository.findOne(...)} (Spring Data 1.x). Spring Data 2 renames it to {@code findById},
- * so the stubbing line is expected to change at hop 1.
- */
+/** Hop 1: {@code findOne} became {@code findById} (Spring Data 2); same assertions. */
 public class UserServiceImplTest {
 
 	private UserServiceImpl service;
@@ -58,7 +55,7 @@ public class UserServiceImplTest {
 
 	@Test(expected = IllegalArgumentException.class)
 	public void shouldRejectExistingUser() {
-		when(repository.findOne("test")).thenReturn(user("test", "x"));
+		when(repository.findById("test")).thenReturn(java.util.Optional.of(user("test", "x")));
 
 		try {
 			service.create(user("test", "secret1234"));

@@ -5,7 +5,7 @@ import org.junit.Test;
 import com.piggymetrics.account.domain.Account;
 import com.piggymetrics.account.domain.User;
 
-/** The Feign fallbacks swallow the call (log only). Hystrix itself is covered by the end-to-end suite. */
+/** The Feign fallbacks swallow the call (log only). The circuit breaker that triggers them is covered by the end-to-end suite. */
 public class FallbackTest {
 
 	@Test

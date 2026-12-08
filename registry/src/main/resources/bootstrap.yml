@@ -22,9 +22,7 @@ eureka:
 
 
 ---
-spring.profiles: docker 
-
-
+spring.config.activate.on-profile: docker
 spring:
   cloud:
     config:

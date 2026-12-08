@@ -21,12 +21,12 @@ spring:
       port: 27017
 
 server:
-  context-path: /accounts
+  servlet:
+    context-path: /accounts
   port: 6000
 
 ---
-spring.profiles: docker
-
+spring.config.activate.on-profile: docker
 security:
   oauth2:
     client:

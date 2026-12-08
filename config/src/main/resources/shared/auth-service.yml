@@ -12,7 +12,8 @@ spring:
       port: 27017
 
 server:
-  context-path: /uaa
+  servlet:
+    context-path: /uaa
   port: 5000
 
 # https://github.com/spring-projects/spring-security-oauth/issues/993
@@ -22,8 +23,7 @@ security:
       filter-order: 3
 
 ---
-spring.profiles: docker
-
+spring.config.activate.on-profile: docker
 spring:
   data:
     mongodb:

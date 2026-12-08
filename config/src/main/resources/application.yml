@@ -12,17 +12,20 @@ spring:
 server:
   port: 8888
 
-security:
-  user:
-    password: ${CONFIG_SERVICE_PASSWORD}
+spring.security.user.password: ${CONFIG_SERVICE_PASSWORD}
 
 management:
-  security:
-    enabled: false
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health,info,refresh,busrefresh
+  endpoint:
+    health:
+      show-details: always
 
 ---
-spring.profiles: docker
-
+spring.config.activate.on-profile: docker
 spring:
   rabbitmq:
     host: rabbitmq
@@ -35,4 +38,5 @@ spring:
           password: ${ALAUDA_GIT_PASSWORD}
 
 management:
-  port: 9876
+  server:
+    port: 9876

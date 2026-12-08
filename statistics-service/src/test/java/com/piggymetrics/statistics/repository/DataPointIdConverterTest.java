@@ -6,15 +6,12 @@ import java.util.Date;
 
 import org.junit.Test;
 
-import com.mongodb.DBObject;
+import org.bson.Document;
 import com.piggymetrics.statistics.domain.timeseries.DataPointId;
 import com.piggymetrics.statistics.repository.converter.DataPointIdReaderConverter;
 import com.piggymetrics.statistics.repository.converter.DataPointIdWriterConverter;
 
-/**
- * The converters use the legacy {@code com.mongodb.DBObject} API; this test is expected to need an update
- * when the Mongo driver is upgraded (hop 1).
- */
+/** Hop 1: the converters moved from the legacy {@code DBObject} to {@code org.bson.Document}; same assertions. */
 public class DataPointIdConverterTest {
 
 	@Test
@@ -22,7 +19,7 @@ public class DataPointIdConverterTest {
 		Date date = new Date();
 		DataPointId id = new DataPointId("test", date);
 
-		DBObject written = new DataPointIdWriterConverter().convert(id);
+		Document written = new DataPointIdWriterConverter().convert(id);
 		assertEquals("test", written.get("account"));
 		assertEquals(date, written.get("date"));
 

@@ -1,35 +1,25 @@
 package com.piggymetrics.gateway;
 
-import javax.servlet.http.HttpServletRequest;
+import org.springframework.cloud.gateway.filter.GatewayFilterChain;
+import org.springframework.cloud.gateway.filter.GlobalFilter;
+import org.springframework.core.Ordered;
+import org.springframework.web.server.ServerWebExchange;
 
-import com.netflix.zuul.ZuulFilter;
-import com.netflix.zuul.context.RequestContext;
+import reactor.core.publisher.Mono;
 
-public class PreFilter extends ZuulFilter {
+/** Logs every request before it is routed. Replaces the Zuul "pre" filter of the same name. */
+public class PreFilter implements GlobalFilter, Ordered {
 
-	  @Override
-	  public String filterType() {
-	    return "pre";
-	  }
-
-	  @Override
-	  public int filterOrder() {
-	    return 1;
-	  }
-
-	  @Override
-	  public boolean shouldFilter() {
-	    return true;
-	  }
-
-	  @Override
-	  public Object run() {
-	    RequestContext ctx = RequestContext.getCurrentContext();
-	    HttpServletRequest request = ctx.getRequest();
-
-	    System.out.println("Request Method : " + request.getMethod() + " Request URL : " + request.getRequestURL().toString());
-
-	    return null;
-	  }
-
+	@Override
+	public int getOrder() {
+		return 1;
 	}
+
+	@Override
+	public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+		System.out.println("Request Method : " + exchange.getRequest().getMethodValue()
+				+ " Request URL : " + exchange.getRequest().getURI());
+		return chain.filter(exchange);
+	}
+
+}

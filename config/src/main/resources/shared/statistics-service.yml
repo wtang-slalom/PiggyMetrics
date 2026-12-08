@@ -17,15 +17,15 @@ spring:
       port: 27017
 
 server:
-  context-path: /statistics
+  servlet:
+    context-path: /statistics
   port: 7000
 
 rates:
   url: http://api.fixer.io
 
 ---
-spring.profiles: docker
-
+spring.config.activate.on-profile: docker
 security:
   oauth2:
     client:

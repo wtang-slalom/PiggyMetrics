@@ -31,7 +31,7 @@ public class MongoUserDetailsServiceTest {
 	public void shouldLoadExistingUser() {
 		User u = new User();
 		u.setUsername("test");
-		when(repository.findOne("test")).thenReturn(u);
+		when(repository.findById("test")).thenReturn(java.util.Optional.of(u));
 
 		UserDetails details = service.loadUserByUsername("test");
 

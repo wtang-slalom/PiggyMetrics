@@ -1,23 +1,29 @@
+# Boot 2: actuator is not exposed by default. Keep the Boot 1.5 URLs (/health, /info, ...) and the endpoints this
+# system uses (health, info, config refresh, Bus refresh); health keeps showing its details as before.
 management:
-  security:
-    enabled: false
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health,info,refresh,busrefresh
+  endpoint:
+    health:
+      show-details: always
 
 logging:
   level:
     ROOT: INFO
     org.springframework.security: DEBUG
     
-feign:
-  hystrix:
-    enabled: true
+# Hystrix replacement (hop 1): Feign fallbacks now run through Spring Cloud CircuitBreaker (Resilience4j).
+# The 10 s time limit mirrors the old Hystrix execution timeout.
+feign.circuitbreaker.enabled: true
 
-hystrix:
-  command:
-    default:
-      execution:
-        isolation:
-          thread:
-            timeoutInMilliseconds: 10000
+resilience4j:
+  timelimiter:
+    configs:
+      default:
+        timeoutDuration: 10s
 
 eureka:
   instance:
@@ -35,14 +41,15 @@ spring:
   rabbitmq:
     host: localhost
   zipkin:
-      base-url: http://localhost:9411
+    base-url: http://localhost:9411
+    sender:
+      type: web
   sleuth:
     sampler:
-      percentage: 1.0
+      probability: 1.0
 
 ---
-spring.profiles: docker
-
+spring.config.activate.on-profile: docker
 eureka:
   client:
     serviceUrl:
@@ -60,4 +67,5 @@ spring:
       base-url: http://zipkin:9411
 
 management:
-  port: 9876
+  server:
+    port: 9876

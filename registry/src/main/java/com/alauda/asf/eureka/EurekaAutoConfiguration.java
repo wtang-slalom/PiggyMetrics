@@ -6,7 +6,6 @@ import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.SearchStrategy;
-import org.springframework.boot.bind.RelaxedPropertyResolver;
 import org.springframework.cloud.netflix.eureka.EurekaClientAutoConfiguration;
 import org.springframework.cloud.netflix.eureka.EurekaClientConfigBean;
 import org.springframework.context.annotation.Bean;
@@ -28,10 +27,10 @@ import com.netflix.discovery.EurekaClientConfig;
 public class EurekaAutoConfiguration {
 	private final Logger logger = LoggerFactory.getLogger(this.getClass());
 	
-    private RelaxedPropertyResolver propertyResolver;
+    private ConfigurableEnvironment env;
 
     public EurekaAutoConfiguration(ConfigurableEnvironment env) {
-        this.propertyResolver = new RelaxedPropertyResolver(env);
+        this.env = env;
     }
 
     @Bean
@@ -42,7 +41,7 @@ public class EurekaAutoConfiguration {
         logger.info("My custom EurekaClientConfigBean created.");
         
         // super:
-        if ("bootstrap".equals(propertyResolver.getProperty("spring.config.name"))) {
+        if ("bootstrap".equals(env.getProperty("spring.config.name"))) {
         		logger.info("EurekaClientConfigBean setRegisterWithEureka() to FALSE.");
             client.setRegisterWithEureka(false);
         }

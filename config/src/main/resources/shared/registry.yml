@@ -2,8 +2,7 @@ server:
   port: 8761
 
 ---
-spring.profiles: docker
-
+spring.config.activate.on-profile: docker
 eureka:
   client:
     headlessService:
