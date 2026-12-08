@@ -32,7 +32,7 @@ public class User implements UserDetails {
 
 	@Override
 	public List<GrantedAuthority> getAuthorities() {
-		return null;
+		return List.of();   // hop 3: Spring Security 7 no longer accepts null (it was null before; users have no authorities)
 	}
 
 	public void setUsername(String username) {

@@ -37,8 +37,8 @@ class EmptySecretBasicAuthenticationConverterTest {
 
 		OAuth2ClientAuthenticationToken token = (OAuth2ClientAuthenticationToken) authentication;
 		assertEquals("browser", token.getPrincipal());
-		assertEquals("", token.getCredentials());
-		assertEquals(ClientAuthenticationMethod.CLIENT_SECRET_BASIC, token.getClientAuthenticationMethod());
+		assertNull(token.getCredentials());
+		assertEquals(ClientAuthenticationMethod.NONE, token.getClientAuthenticationMethod());
 		assertEquals("password", token.getAdditionalParameters().get("grant_type"));
 	}
 

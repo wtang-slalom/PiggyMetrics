@@ -1,12 +1,13 @@
 package com.piggymetrics.auth.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -20,7 +21,7 @@ public class MongoUserDetailsServiceTest {
 	private MongoUserDetailsService service;
 	private UserRepository repository;
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		repository = mock(UserRepository.class);
 		service = new MongoUserDetailsService();
@@ -39,8 +40,10 @@ public class MongoUserDetailsServiceTest {
 		assertEquals("test", details.getUsername());
 	}
 
-	@Test(expected = UsernameNotFoundException.class)
+	@Test
 	public void shouldFailForUnknownUser() {
+		assertThrows(UsernameNotFoundException.class, () -> {
 		service.loadUserByUsername("nobody");
+	});
 	}
 }

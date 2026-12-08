@@ -1,8 +1,9 @@
 package com.piggymetrics.statistics.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -13,8 +14,8 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.piggymetrics.statistics.client.ExchangeRatesClient;
@@ -30,7 +31,7 @@ public class ExchangeRatesServiceImplTest {
 	private ExchangeRatesServiceImpl service;
 	private ExchangeRatesClient client;
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		client = mock(ExchangeRatesClient.class);
 		service = new ExchangeRatesServiceImpl();
@@ -123,9 +124,11 @@ public class ExchangeRatesServiceImplTest {
 		assertEquals(0, new BigDecimal("10.0200").compareTo(result));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void shouldRejectNullAmount() {
+		assertThrows(IllegalArgumentException.class, () -> {
 		service.convert(Currency.USD, Currency.EUR, null);
+	});
 	}
 
 	@Test

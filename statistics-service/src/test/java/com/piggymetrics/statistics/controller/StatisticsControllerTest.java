@@ -12,8 +12,8 @@ import java.security.Principal;
 import java.util.Arrays;
 import java.util.Collections;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.http.MediaType;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -37,7 +37,7 @@ public class StatisticsControllerTest {
 	private StatisticsService service;
 	private MockMvc mockMvc;
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		service = mock(StatisticsService.class);
 		StatisticsController controller = new StatisticsController();
@@ -96,9 +96,9 @@ public class StatisticsControllerTest {
 	public void shouldFailOnTheFakeExceptionUser() throws Exception {
 		try {
 			mockMvc.perform(put("/exception").contentType(MediaType.APPLICATION_JSON).content(VALID_BODY));
-			org.junit.Assert.fail("expected the fake statistics exception");
+			org.junit.jupiter.api.Assertions.fail("expected the fake statistics exception");
 		} catch (Exception e) {
-			org.junit.Assert.assertTrue(String.valueOf(e.getCause()).contains("fake statistics exception"));
+			org.junit.jupiter.api.Assertions.assertTrue(String.valueOf(e.getCause()).contains("fake statistics exception"));
 		}
 	}
 }

@@ -1,7 +1,7 @@
 package com.piggymetrics.account.service.security;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -9,9 +9,9 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -28,7 +28,7 @@ public class ClientCredentialsFeignInterceptorTest {
 	private volatile int expiresIn = 3600;
 	private ClientCredentialsFeignInterceptor interceptor;
 
-	@Before
+	@BeforeEach
 	public void startStubAuthServer() throws IOException {
 		server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
 		server.createContext("/uaa/oauth/token", exchange -> {
@@ -51,7 +51,7 @@ public class ClientCredentialsFeignInterceptorTest {
 		interceptor = new ClientCredentialsFeignInterceptor(details);
 	}
 
-	@After
+	@AfterEach
 	public void stopStubAuthServer() {
 		server.stop(0);
 	}

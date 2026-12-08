@@ -1,7 +1,7 @@
 package com.piggymetrics.notification.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -9,8 +9,8 @@ import static org.mockito.Mockito.when;
 import jakarta.mail.Multipart;
 import jakarta.mail.internet.MimeMessage;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
@@ -26,7 +26,7 @@ public class EmailServiceImplTest {
 	private EmailServiceImpl service;
 	private JavaMailSender mailSender;
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		mailSender = mock(JavaMailSender.class);
 		when(mailSender.createMimeMessage()).thenReturn(new JavaMailSenderImpl().createMimeMessage());

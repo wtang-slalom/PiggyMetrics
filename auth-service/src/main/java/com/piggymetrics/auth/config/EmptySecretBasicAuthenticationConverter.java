@@ -42,6 +42,6 @@ public class EmptySecretBasicAuthenticationConverter implements AuthenticationCo
 
 		Map<String, Object> parameters = new LinkedHashMap<>();
 		request.getParameterMap().forEach((key, values) -> parameters.put(key, values[0]));
-		return new OAuth2ClientAuthenticationToken(clientId, ClientAuthenticationMethod.CLIENT_SECRET_BASIC, "", parameters);
+		return new OAuth2ClientAuthenticationToken(clientId, ClientAuthenticationMethod.NONE, null, parameters);
 	}
 }

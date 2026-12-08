@@ -1,10 +1,10 @@
 package com.piggymetrics.auth.domain;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class UserTest {
 
@@ -20,6 +20,6 @@ public class UserTest {
 		assertTrue(u.isAccountNonLocked());
 		assertTrue(u.isCredentialsNonExpired());
 		assertTrue(u.isEnabled());
-		assertNull(u.getAuthorities());
+		assertTrue(u.getAuthorities().isEmpty());
 	}
 }

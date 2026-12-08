@@ -11,8 +11,8 @@ import static org.mockito.Mockito.doThrow;
 import java.util.Arrays;
 import java.util.Collections;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.piggymetrics.notification.client.AccountServiceClient;
@@ -29,7 +29,7 @@ public class NotificationServiceImplTest {
 	private RecipientService recipientService;
 	private EmailService emailService;
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		client = mock(AccountServiceClient.class);
 		recipientService = mock(RecipientService.class);

@@ -12,8 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.security.Principal;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.http.MediaType;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -34,7 +34,7 @@ public class AccountControllerValidationTest {
 	private MockMvc mockMvc;
 	private Principal principal;
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		service = mock(AccountService.class);
 		AccountController controller = new AccountController();

@@ -1,16 +1,17 @@
 package com.piggymetrics.auth.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -24,7 +25,7 @@ public class UserServiceImplTest {
 	private UserServiceImpl service;
 	private UserRepository repository;
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		repository = mock(UserRepository.class);
 		service = new UserServiceImpl();
@@ -53,8 +54,9 @@ public class UserServiceImplTest {
 		assertEquals("test", captor.getValue().getUsername());
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void shouldRejectExistingUser() {
+		assertThrows(IllegalArgumentException.class, () -> {
 		when(repository.findById("test")).thenReturn(java.util.Optional.of(user("test", "x")));
 
 		try {
@@ -62,5 +64,6 @@ public class UserServiceImplTest {
 		} finally {
 			verify(repository, never()).save(org.mockito.Mockito.any(User.class));
 		}
+	});
 	}
 }

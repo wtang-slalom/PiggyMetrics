@@ -1,8 +1,9 @@
 package com.piggymetrics.statistics.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -20,8 +21,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -43,7 +44,7 @@ public class StatisticsServiceImplTest {
 	private DataPointRepository repository;
 	private ExchangeRatesService ratesService;
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		repository = mock(DataPointRepository.class);
 		ratesService = mock(ExchangeRatesService.class);
@@ -94,9 +95,11 @@ public class StatisticsServiceImplTest {
 		assertSame(points, service.findByAccountName("test"));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void shouldFailToFindWhenNameIsEmpty() {
+		assertThrows(IllegalArgumentException.class, () -> {
 		service.findByAccountName("");
+	});
 	}
 
 	@Test
@@ -162,7 +165,7 @@ public class StatisticsServiceImplTest {
 			ArgumentCaptor<DataPoint> captor = ArgumentCaptor.forClass(DataPoint.class);
 			verify(fresh).save(captor.capture());
 			BigDecimal expected = new BigDecimal("100").divide(p.getBaseRatio(), 4, RoundingMode.HALF_UP);
-			assertEquals("period " + p, 0, expected.compareTo(captor.getValue().getIncomes().iterator().next().getAmount()));
+			assertEquals(0, expected.compareTo(captor.getValue().getIncomes().iterator().next().getAmount()), "period " + p);
 		}
 	}
 

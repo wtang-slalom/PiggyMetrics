@@ -1,7 +1,7 @@
 package com.piggymetrics.account.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -10,8 +10,8 @@ import static org.mockito.Mockito.when;
 
 import java.util.Collections;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -30,7 +30,7 @@ public class AccountServiceFailureTest {
 	private AuthServiceClient authClient;
 	private StatisticsServiceClient statisticsClient;
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		repository = mock(AccountRepository.class);
 		authClient = mock(AuthServiceClient.class);

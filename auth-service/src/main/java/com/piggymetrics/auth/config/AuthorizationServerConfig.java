@@ -26,8 +26,8 @@ import org.springframework.security.oauth2.server.authorization.OAuth2Authorizat
 import org.springframework.security.oauth2.server.authorization.client.InMemoryRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configurers.OAuth2AuthorizationServerConfigurer;
+import org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
+import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.authorization.settings.TokenSettings;
 import org.springframework.security.oauth2.server.authorization.token.DelegatingOAuth2TokenGenerator;
@@ -62,12 +62,14 @@ public class AuthorizationServerConfig {
 	@Bean
 	@Order(Ordered.HIGHEST_PRECEDENCE)
 	public SecurityFilterChain authorizationServerSecurityFilterChain(HttpSecurity http, AuthenticationManager userAuthenticationManager,
-			OAuth2AuthorizationService authorizationService, OAuth2TokenGenerator<?> tokenGenerator) throws Exception {
+			OAuth2AuthorizationService authorizationService, OAuth2TokenGenerator<?> tokenGenerator,
+			RegisteredClientRepository registeredClientRepository) throws Exception {
 		OAuth2AuthorizationServerConfigurer configurer = new OAuth2AuthorizationServerConfigurer();
 		http.securityMatcher(configurer.getEndpointsMatcher())
 				.with(configurer, server -> server
 						.clientAuthentication(client -> client
-								.authenticationConverters(converters -> converters.add(0, new EmptySecretBasicAuthenticationConverter())))
+								.authenticationConverters(converters -> converters.add(0, new EmptySecretBasicAuthenticationConverter()))
+								.authenticationProviders(providers -> providers.add(0, new NoSecretClientAuthenticationProvider(registeredClientRepository))))
 						.tokenEndpoint(token -> token
 						.accessTokenRequestConverter(new PasswordGrantAuthenticationConverter())
 						.authenticationProvider(new PasswordGrantAuthenticationProvider(userAuthenticationManager,
@@ -99,18 +101,26 @@ public class AuthorizationServerConfig {
 	public RegisteredClientRepository registeredClientRepository(Environment env) {
 		// TODO persist clients details (as in the original)
 		return new InMemoryRegisteredClientRepository(
-				client("browser", "{noop}", PasswordGrantAuthenticationToken.PASSWORD, "ui"),
+				client("browser", null, PasswordGrantAuthenticationToken.PASSWORD, "ui"),
 				client("account-service", "{noop}" + env.getProperty("ACCOUNT_SERVICE_PASSWORD"), AuthorizationGrantType.CLIENT_CREDENTIALS, "server"),
 				client("statistics-service", "{noop}" + env.getProperty("STATISTICS_SERVICE_PASSWORD"), AuthorizationGrantType.CLIENT_CREDENTIALS, "server"),
 				client("notification-service", "{noop}" + env.getProperty("NOTIFICATION_SERVICE_PASSWORD"), AuthorizationGrantType.CLIENT_CREDENTIALS, "server"));
 	}
 
 	private static RegisteredClient client(String id, String secret, AuthorizationGrantType grant, String scope) {
-		return RegisteredClient.withId(UUID.nameUUIDFromBytes(id.getBytes()).toString())
-				.clientId(id)
-				.clientSecret(secret)
-				.clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
-				.clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_POST)
+		RegisteredClient.Builder builder = RegisteredClient.withId(UUID.nameUUIDFromBytes(id.getBytes()).toString())
+				.clientId(id);
+		if (secret == null) {
+			// Hop 3: the "browser" client has an empty secret. Spring Security 7 no longer accepts an empty {noop} secret,
+			// so it is a public client now (authentication method "none"; EmptySecretBasicAuthenticationConverter still
+			// accepts the "browser:" Basic header the UI sends).
+			builder.clientAuthenticationMethod(ClientAuthenticationMethod.NONE);
+		} else {
+			builder.clientSecret(secret)
+					.clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
+					.clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_POST);
+		}
+		return builder
 				.authorizationGrantType(grant)
 				.authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
 				.scope(scope)
