@@ -19,10 +19,13 @@ management:
     web:
       base-path: /
       exposure:
-        include: health,info,refresh,busrefresh
+        include: health,info,refresh,busrefresh,prometheus
   endpoint:
     health:
       show-details: always
+  metrics:
+    tags:
+      application: config
 
 ---
 spring.config.activate.on-profile: docker

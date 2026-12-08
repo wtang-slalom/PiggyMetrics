@@ -32,8 +32,8 @@
 * index.alauda.cn/claas/piggy-monitoring
 * index.alauda.cn/claas/piggy-zipkin
 
-## Sample YAML for Alauda Cloud
-[Alauda.yaml](./alauda.yml)
+## Deployment
+The Alauda Cloud YAML (`alauda.yml`) and the Kubernetes manifests (`k8s/`) were removed after the Boot 4 migration: they referenced images that no longer exist. `mongodb/` now builds on `mongo:5.0`.
 
 ## CL for testing images with docker
 
